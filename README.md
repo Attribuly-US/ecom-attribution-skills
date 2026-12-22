@@ -65,11 +65,32 @@ Copy the folders inside `skills/` to the location your agent reads:
 
 ## Use your own data
 
-The scripts read a JSON file. They don't connect to Shopify, Meta or GA4, so you first need to export your numbers. You can fill in the file by hand or give your exports to an AI agent and ask it to match the format.
+The scripts don't connect to Shopify, Meta or GA4, so you first need to export your numbers.
 
-### Compare ad platforms with your store
+### Compare Meta with Shopify using CSV files
 
-Save this as `my-store.json` and replace the values:
+1. In Shopify, export your orders as a CSV file.
+2. In Meta Ads Manager, export a campaign report as a CSV file. Include purchases, purchase value and amount spent, and use the same time zone as your store.
+3. Run:
+
+   ```bash
+   node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs --shopify orders.csv --meta meta-report.csv
+   ```
+
+The script uses the dates in the Meta report, so your Shopify export needs to cover them. To try it first, use the [sample orders](./examples/synthetic-shopify-orders.csv) and [sample Meta report](./examples/synthetic-meta-ads.csv).
+
+| Option | Use it to |
+| :--- | :--- |
+| `--from 2026-12-01 --to 2026-12-07` | Choose the order dates yourself |
+| `--ad-total "Google Ads=64000:610"` | Add another platform's revenue and orders. Repeat it for each platform |
+| `--meta-revenue-column "Name"` | Name the purchase value column, for example if your report isn't in English |
+| `--meta-orders-column "Name"` | Name the purchases column |
+
+Store revenue is the order total minus refunds and any unpaid balance, so it includes tax and shipping. Canceled and unpaid orders are left out. Check `warnings` in the output before using the result.
+
+### Compare any sources using JSON
+
+Use JSON to include GA4, a finance system or another store platform. Save this as `my-store.json` and replace the values:
 
 ```json
 {
@@ -123,9 +144,10 @@ The [sample file](./examples/synthetic-attribution-snapshot.json) shows every se
 
 ## Data and privacy
 
-- The scripts run on your computer, read the file you give them and make no network requests.
+- The scripts run on your computer, read the files you give them and make no network requests.
+- Shopify order exports contain customer details. The CSV import reads only the order fields it needs and prints totals, not customer data. If you use an AI agent, ask it to **run the script instead of opening the file**.
 - If you use an AI agent, the data it reads may be sent to its model provider. Check that provider's policy first.
-- Remove names, email addresses and phone numbers from your files. The checks don't need them.
+- For the other checks, remove names, email addresses and phone numbers from your files first. They aren't needed.
 
 ## Limitations
 
@@ -153,7 +175,7 @@ No single model is right for every decision. The reconciliation script compares 
 
 ### Does this only work with Shopify?
 
-No. The scripts work with data from any store platform once it is in the expected format.
+No. CSV import supports Shopify order exports, but the scripts work with data from any store platform in the JSON format.
 
 ## Go further with Attribuly
 

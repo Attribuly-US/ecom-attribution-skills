@@ -1,0 +1,9 @@
+Name,Email,Financial Status,Currency,Subtotal,Shipping,Taxes,Total,Lineitem quantity,Lineitem name,Created at,Cancelled at,Refunded Amount
+#1001,a@example.com,paid,USD,110.00,10.00,0.00,120.00,1,Wool Scarf,2026-12-01 09:12:00 -0500,,0.00
+#1002,b@example.com,partially_refunded,USD,240.00,10.00,0.00,250.00,1,"Coat, Navy",2026-12-02 14:40:00 -0500,,50.00
+#1002,b@example.com,,,,,,,2,Wool Socks,2026-12-02 14:40:00 -0500,,
+#1003,c@example.com,paid,USD,80.00,0.00,0.00,80.00,1,Beanie,2026-12-04 20:05:00 -0500,,0.00
+#1004,d@example.com,voided,USD,90.00,0.00,0.00,90.00,1,Gloves,2026-12-05 11:30:00 -0500,2026-12-05 12:00:00 -0500,0.00
+#1005,e@example.com,pending,USD,60.00,0.00,0.00,60.00,1,Beanie,2026-12-06 08:15:00 -0500,,0.00
+#1006,f@example.com,paid,USD,100.00,0.00,0.00,100.00,1,Wool Scarf,2026-12-07 23:50:00 -0500,,0.00
+#1007,g@example.com,paid,USD,75.00,0.00,0.00,75.00,1,Beanie,2026-12-08 00:10:00 -0500,,0.00

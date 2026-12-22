@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { buildReconciliationFromCsv, parseAmount } from "./csv-import.mjs";
 
 /**
  * Multi-Platform Attribution Reconciliation & 6-Model MTA Scorer (zero dependencies).
@@ -180,22 +182,86 @@ export function compareAttributionModels(journeys = [], { halfLifeDays = 7 } = {
   };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const file = process.argv[2];
-  if (!file) {
-    console.error("Usage: node reconcile-attribution.mjs <snapshot.json>");
-    process.exit(1);
+const USAGE = `Usage:
+  node reconcile-attribution.mjs <snapshot.json>
+  node reconcile-attribution.mjs --shopify <orders.csv> --meta <report.csv> [options]
+
+Options:
+  --from <YYYY-MM-DD>            First order date to include (default: from the Meta report)
+  --to <YYYY-MM-DD>              Last order date to include (default: from the Meta report)
+  --ad-total <name=revenue:orders>  Add another ad platform, e.g. "Google Ads=64000:610" (repeatable)
+  --meta-revenue-column <name>   Purchase value column, if it isn't recognized
+  --meta-orders-column <name>    Purchases column, if it isn't recognized
+  --help                         Show this message`;
+
+/** Read a text file, including the UTF-16 files some ad platforms export. */
+function readText(file) {
+  const buf = readFileSync(file);
+  return buf[0] === 0xff && buf[1] === 0xfe ? buf.toString("utf16le") : buf.toString("utf8");
+}
+
+function parseAdTotal(text) {
+  const match = /^([^=]+)=([^:]+):([^:]+)$/.exec(text);
+  if (!match) throw new Error(`Can't read --ad-total "${text}". Use name=revenue:orders, e.g. "Google Ads=64000:610".`);
+  return {
+    name: match[1].trim(),
+    revenue: parseAmount(match[2], "--ad-total revenue"),
+    orders: parseAmount(match[3], "--ad-total orders"),
+  };
+}
+
+function main() {
+  const { values: opt, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      shopify: { type: "string" },
+      meta: { type: "string" },
+      from: { type: "string" },
+      to: { type: "string" },
+      "ad-total": { type: "string", multiple: true },
+      "meta-revenue-column": { type: "string" },
+      "meta-orders-column": { type: "string" },
+      help: { type: "boolean" },
+    },
+  });
+  if (opt.help) {
+    console.log(USAGE);
+    return;
   }
-  const snap = JSON.parse(readFileSync(file, "utf8"));
-  const data = snap.reconciliation ?? snap;
-  console.log(
-    JSON.stringify(
-      {
-        reconciliation: reconcileSources(data),
-        modelComparison: compareAttributionModels(data.journeys ?? []),
-      },
-      null,
-      2,
-    ),
-  );
+
+  const csvMode = Object.keys(opt).length > 0;
+  if (csvMode ? !opt.shopify || !opt.meta || positionals.length > 0 : positionals.length !== 1) {
+    throw new Error(USAGE);
+  }
+
+  let output;
+  if (csvMode) {
+    const { data, importSummary } = buildReconciliationFromCsv({
+      shopifyCsv: readText(opt.shopify),
+      metaCsv: readText(opt.meta),
+      from: opt.from,
+      to: opt.to,
+      metaRevenueColumn: opt["meta-revenue-column"],
+      metaOrdersColumn: opt["meta-orders-column"],
+      adTotals: (opt["ad-total"] ?? []).map(parseAdTotal),
+    });
+    output = { importSummary, reconciliation: reconcileSources(data) };
+  } else {
+    const snap = JSON.parse(readText(positionals[0]));
+    const data = snap.reconciliation ?? snap;
+    output = {
+      reconciliation: reconcileSources(data),
+      modelComparison: compareAttributionModels(data.journeys ?? []),
+    };
+  }
+  console.log(JSON.stringify(output, null, 2));
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  try {
+    main();
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+  }
 }

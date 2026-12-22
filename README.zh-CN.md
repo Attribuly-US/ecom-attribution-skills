@@ -65,11 +65,32 @@ Meta 显示我们上个月卖了 $58,000，但 Shopify 里少很多，帮我查�
 
 ## 使用自己的数据
 
-脚本读取的是 JSON 文件，不会连接 Shopify、Meta 或 GA4，所以需要先导出数据。你可以手动填写，也可以把导出的文件交给 AI agent，让它整理成对应格式。
+脚本不会连接 Shopify、Meta 或 GA4，所以需要先导出数据。
 
-### 对比广告平台与店铺数据
+### 用 CSV 对比 Meta 和 Shopify
 
-把以下内容保存为 `my-store.json`，并换成自己的数字：
+1. 在 Shopify 后台把订单导出为 CSV 文件。
+2. 在 Meta 广告管理工具中把广告系列报表导出为 CSV 文件，需包含购买次数、购买价值和花费金额，时区与店铺保持一致。
+3. 运行：
+
+   ```bash
+   node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs --shopify orders.csv --meta meta-report.csv
+   ```
+
+脚本默认使用 Meta 报表中的日期范围，所以 Shopify 导出的订单要覆盖这段时间。想先试一下，可以用[示例订单](./examples/synthetic-shopify-orders.csv)和[示例 Meta 报表](./examples/synthetic-meta-ads.csv)。
+
+| 选项 | 用途 |
+| :--- | :--- |
+| `--from 2026-12-01 --to 2026-12-07` | 自己指定订单日期 |
+| `--ad-total "Google Ads=64000:610"` | 加入其他平台的收入和订单数，有几个平台就写几次 |
+| `--meta-revenue-column "列名"` | 指定购买价值所在的列，例如报表是中文时 |
+| `--meta-orders-column "列名"` | 指定购买次数所在的列 |
+
+店铺收入按订单总额减去退款和未付余额计算，因此包含税费和运费。已取消和未付款的订单不计入。使用结果前，请先查看输出中的 `warnings`。
+
+### 用 JSON 对比任意来源
+
+如需加入 GA4、财务系统或其他电商平台，请使用 JSON。把以下内容保存为 `my-store.json`，并换成自己的数字：
 
 ```json
 {
@@ -124,8 +145,9 @@ node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs my-stor
 ## 数据与隐私
 
 - 脚本在你的电脑上运行，只读取你指定的文件，不会发起网络请求。
+- Shopify 订单导出文件包含客户信息。CSV 导入只使用所需的订单字段，输出的是汇总数字，不含客户数据。如果使用 AI agent，请让它**直接运行脚本，不要打开文件**。
 - 如果使用 AI agent，它读取的数据可能会发送给模型提供商，请先查看对方的数据政策。
-- 请从文件中删除姓名、邮箱和电话，这些检查用不到它们。
+- 使用其他检查前，请先从文件中删除姓名、邮箱和电话，这些检查用不到它们。
 
 ## 局限
 
@@ -153,7 +175,7 @@ Meta 需要识别出浏览器事件和服务端事件是同一笔购买，通常
 
 ### 只支持 Shopify 吗？
 
-不是。只要整理成对应格式，任何电商平台的数据都可以用。
+不是。CSV 导入目前支持 Shopify 订单，其他电商平台的数据可以整理成 JSON 格式使用。
 
 ## 配合 Attribuly 使用
 

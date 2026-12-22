@@ -41,6 +41,18 @@ Deliver a clear, defensible **Attribution Readout** that separates deduplicated 
 node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs <snapshot.json>
 ```
 
+With a Shopify order export and a Meta Ads report, skip the JSON step:
+
+```bash
+node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs --shopify <orders.csv> --meta <report.csv>
+```
+
+- **Don't open the Shopify CSV or load it into context.** It contains customer names, emails and addresses. Run the script, which prints totals only.
+- Report every entry in `importSummary.warnings` with the result.
+- If a Meta column isn't recognized, the error lists the available columns. Confirm the right one with the user, then pass `--meta-revenue-column` or `--meta-orders-column`.
+- Add other platforms with `--ad-total "Google Ads=64000:610"` (revenue, then orders). Run with `--help` for all options.
+- Revenue includes tax and shipping. Say so when comparing it with ad platforms that may exclude them.
+
 ## Done Criteria
 
 - Source of truth, currency, timezone, and gross-vs-net refund basis are stated up front.
