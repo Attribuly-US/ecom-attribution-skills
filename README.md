@@ -1,64 +1,176 @@
-# ecom-attribution-skills
+**English** | [简体中文](./README.zh-CN.md)
 
-[简体中文](./README.zh-CN.md)
+# Ecommerce Attribution Skills
 
-Production-tested **E-Commerce Attribution Reconciliation**, **Referrer & Journey Hygiene**, **Incrementality & Difference-in-Differences Uplift Verification**, **Server-Side CAPI / Tracking Audits**, and **Dark Social & AI Search Triangulation** — packaged as cross-agent skills with **zero-dependency runnable Node.js scripts** and automated unit tests.
+Find out why Meta, Google Ads, GA4 and your store report different sales, and which numbers to trust. This repository contains five free AI skills, each with a Node.js script that checks the math on your own data.
 
-Companion repository: [`Attribuly-US/ecom-seo-geo-skills`](https://github.com/Attribuly-US/ecom-seo-geo-skills) (Revenue-First E-Commerce SEO, Evidence-Grade GEO, Competitor Policies, API Cost Guardrails, and AI Agent Eval Gates).
+Use them with Claude Code, Codex, Cursor or another AI agent, or run the scripts on their own. You don't need an API key or an Attribuly account.
 
----
+Made by [Attribuly](https://attribuly.com/), a visitor identification and abandoned cart recovery platform for Shopify brands, with built-in marketing attribution.
 
-## Why This Exists
+## What you can find out
 
-Attribution dashboards disagree by design: ad networks double-claim overlapping sales, payment gateways (`checkout.stripe.com`, `paypal.com`) hijack last-touch credit, browser pixels miss server-side CAPI events, and short-window before/after comparisons mistake seasonal swings for causal lift.
+| Question | Skill |
+| :--- | :--- |
+| Why do my ad platforms claim more sales than my store made? | [`attribution-reconciliation`](./skills/attribution-reconciliation/SKILL.md) |
+| Are my Meta pixel and Conversions API counting orders twice? | [`tracking-and-capi-audit`](./skills/tracking-and-capi-audit/SKILL.md) |
+| Why do Stripe or PayPal show up as traffic sources? | [`referrer-and-journey-hygiene`](./skills/referrer-and-journey-hygiene/SKILL.md) |
+| Did that change really increase sales, or was it the season? | [`incrementality-and-uplift`](./skills/incrementality-and-uplift/SKILL.md) |
+| How many customers come from ChatGPT, Reddit or word of mouth? | [`dark-social-and-ai-triangulation`](./skills/dark-social-and-ai-triangulation/SKILL.md) |
 
-Every skill and deterministic script here enforces concrete measurement guardrails:
-- Separate **deduplicated source-of-truth revenue** (store/finance ledger) from **platform-claimed credit**, with explicit tolerance bands for refunds, taxes, FX, and timezone drift.
-- Compare **First-touch, Last-touch, Last-non-direct, Linear, Time-decay, and Position-based (U-shaped)** side-by-side so model divergence reveals demand creation vs closing channels.
-- Strip payment gateways, OAuth redirects, self-referrals, and **checkout-only organic return visits** before scoring journeys — and fail-closed against PII leaks in cross-domain URL decorators.
-- Verify real incremental revenue via **matched-control Difference-in-Differences (DiD)** over 4–8 weeks with pre-period parallel-trend checks, peeking guards, and net-after-refund accounting.
-- Audit browser pixel vs server-side **CAPI `event_id` deduplication** and tag every finding as **Observed / Reported / Inferred** (never claiming tracking is missing solely because HTML tags are absent).
-- Triangulate **Dark Social & AI search blind spots** using post-purchase self-reported attribution (HDYHAU) + direct/branded search trends without fabricating conversion multipliers.
+## Example findings
 
----
+> These come from the [sample data](./examples/synthetic-attribution-snapshot.json) in this repository, which describes a fictional UK store.
 
-## Included Skills
+- **Ad platforms over-claimed.** Meta, Google and TikTok together claimed £141,500 in sales. The store made £100,000.
+- **GA4 missed sales.** It reported 16.5% less revenue than the store, outside the 10% tolerance set for it.
+- **Purchase events didn't match.** Only 2 of 3 browser purchase events had a matching server event. One was a duplicate caused by a page reload.
+- **AI traffic was misfiled.** GA4 had assigned 1,420 sessions from ChatGPT to Referral.
+- **Growth was overstated.** Sales on the changed pages rose 30%, but a comparable group rose 10% without the change. The estimated uplift was £2,000, or 18%.
 
-| Skill | Focus | Runnable Script (Zero Deps) |
-|---|---|---|
-| [`attribution-reconciliation`](./skills/attribution-reconciliation/SKILL.md) | Source-of-truth vs ad platforms vs GA4 reconciliation, platform over-claim detection, 6-model MTA comparison & channel-role diagnosis | [`reconcile-attribution.mjs`](./skills/attribution-reconciliation/scripts/reconcile-attribution.mjs) |
-| [`referrer-and-journey-hygiene`](./skills/referrer-and-journey-hygiene/SKILL.md) | Payment/OAuth/self-referral stripping, checkout-only assisted order isolation, UTM governance, fail-closed cross-domain PII leak guard | [`journey-hygiene-audit.mjs`](./skills/referrer-and-journey-hygiene/scripts/journey-hygiene-audit.mjs) |
-| [`incrementality-and-uplift`](./skills/incrementality-and-uplift/SKILL.md) | 4–8 week matched-control Difference-in-Differences (DiD) uplift, pre-period parallel-trend check, peeking/promo confounder guards, net-after-refund ledger | [`uplift-did-check.mjs`](./skills/incrementality-and-uplift/scripts/uplift-did-check.mjs) |
-| [`tracking-and-capi-audit`](./skills/tracking-and-capi-audit/SKILL.md) | Pixel + server-side CAPI `event_id` deduplication health, thank-you refresh duplicate detection, GA4 AI channel mapping, Observed/Reported/Inferred grading | [`tracking-audit-check.mjs`](./skills/tracking-and-capi-audit/scripts/tracking-audit-check.mjs) |
-| [`dark-social-and-ai-triangulation`](./skills/dark-social-and-ai-triangulation/SKILL.md) | Post-purchase self-reported attribution (HDYHAU) normalization, direct & branded search correlation, 4-layer AI search attribution without fake multipliers | [`dark-social-triangulate.mjs`](./skills/dark-social-and-ai-triangulation/scripts/dark-social-triangulate.mjs) |
+## Quick start
 
----
+You need [Node.js](https://nodejs.org/) 22 or later. There is nothing else to install.
 
-## Installation
+```bash
+git clone https://github.com/Attribuly-US/ecom-attribution-skills.git
+cd ecom-attribution-skills
+node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs examples/synthetic-attribution-snapshot.json
+```
 
-### Claude Code
+The script prints its findings as JSON.
+
+### Use the skills in Claude Code
+
 ```bash
 claude plugin marketplace add Attribuly-US/ecom-attribution-skills
 claude plugin install ecom-attribution-skills
 ```
 
-### Antigravity / Codex / Cursor / Open Agent Skills
-Copy `skills/*` into your project's `.agents/skills/` (or `.cursor/skills/` / `~/.codex/skills/`), or reference `.agents/skills.json`.
+Then ask a question in your own words:
 
----
+```text
+Meta says we made $58,000 last month, but Shopify shows much less. Help me find out why.
+```
 
-## Quick Start (Zero `npm install`, Node >= 22)
+### Use the skills in Codex, Cursor and other agents
+
+Copy the folders inside `skills/` to the location your agent reads:
+
+| Agent | Folder |
+| :--- | :--- |
+| Codex | `~/.codex/skills/` |
+| Cursor | `.cursor/skills/` in your project |
+| Agents that support `.agents` | `.agents/skills/` in your project |
+
+## Use your own data
+
+The scripts read a JSON file. They don't connect to Shopify, Meta or GA4, so you first need to export your numbers. You can fill in the file by hand or give your exports to an AI agent and ask it to match the format.
+
+### Compare ad platforms with your store
+
+Save this as `my-store.json` and replace the values:
+
+```json
+{
+  "reconciliation": {
+    "sourceOfTruth": {
+      "name": "Shopify",
+      "currency": "USD",
+      "orders": 1000,
+      "netRevenue": 100000
+    },
+    "reportedSources": [
+      { "name": "GA4", "kind": "analytics", "orders": 840, "revenue": 83500, "tolerancePct": 0.1 },
+      { "name": "Meta Ads", "kind": "ad_platform", "orders": 540, "revenue": 58000 },
+      { "name": "Google Ads", "kind": "ad_platform", "orders": 610, "revenue": 64000 }
+    ]
+  }
+}
+```
+
+Then run:
 
 ```bash
-# Run all automated unit tests
-npm test
+node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs my-store.json
+```
 
-# Try all 5 standalone scripts against the included synthetic multi-channel store snapshot
-node skills/attribution-reconciliation/scripts/reconcile-attribution.mjs examples/synthetic-attribution-snapshot.json
-node skills/referrer-and-journey-hygiene/scripts/journey-hygiene-audit.mjs examples/synthetic-attribution-snapshot.json
-node skills/incrementality-and-uplift/scripts/uplift-did-check.mjs examples/synthetic-attribution-snapshot.json
-node skills/tracking-and-capi-audit/scripts/tracking-audit-check.mjs examples/synthetic-attribution-snapshot.json
-node skills/dark-social-and-ai-triangulation/scripts/dark-social-triangulate.mjs examples/synthetic-attribution-snapshot.json
+Use the same dates, time zone and currency for every source. The script doesn't convert currencies.
+
+### Data for each check
+
+The [sample file](./examples/synthetic-attribution-snapshot.json) shows every section in full. Include only the sections you need.
+
+| Check | Section | What to collect |
+| :--- | :--- | :--- |
+| Reconcile reports | `reconciliation` | Net store revenue and orders, plus totals from each ad platform and GA4. Add customer journeys to compare attribution models |
+| Audit tracking | `trackingAudit` | Purchase events from the browser and the server, each with an order ID, event ID, currency and value |
+| Clean up journeys | `hygiene` | Your domains, customer journeys with referrers and landing pages, and campaign URLs |
+| Measure uplift | `experiments` | Revenue, refunds and orders before and after the change, for both the changed group and a comparison group |
+| Find hidden sources | `darkSocial` | Answers to "How did you hear about us?" and the first click recorded for each order |
+
+## How to read the results
+
+| Result | Meaning |
+| :--- | :--- |
+| `overClaimRatioVsTruth` | Total revenue claimed by ad platforms ÷ store revenue. Above 1.05 is flagged as over-claiming |
+| `investigate_outside_tolerance` | A non-ad source differs from the store by more than its tolerance (5% by default) |
+| `dedupMatchRate` | Share of browser purchase events with a matching server event. Aim for at least 0.9. Below 0.8 is flagged as critical |
+| `browserEventsMissingId`, `serverEventsMissingId` | Purchase events with no event ID. Any above 0 is flagged as critical, because the ad platform can't match them by ID |
+| `serverRecoveryCount` | Purchase events recorded only by the server |
+| `too_early_do_not_call` | The test has run for less than 28 days, the default minimum |
+| `low_coverage_directional_only` | There are fewer than 30 survey answers, or under 10% of orders have one |
+
+## Data and privacy
+
+- The scripts run on your computer, read the file you give them and make no network requests.
+- If you use an AI agent, the data it reads may be sent to its model provider. Check that provider's policy first.
+- Remove names, email addresses and phone numbers from your files. The checks don't need them.
+
+## Limitations
+
+- **Attribution shows credit, not cause.** Use a controlled test to find out whether marketing created extra sales.
+- **The uplift check is an estimate.** It doesn't calculate statistical significance or a confidence interval, and it depends on choosing a comparable group.
+- **Survey answers are only a guide.** Customers may forget or simplify how they found you.
+
+## FAQ
+
+### Why don't Meta and Shopify sales match?
+
+They count differently. Meta can credit itself for a purchase made after someone clicked or only viewed an ad, while Shopify may credit another channel for the same order. Different time zones, refunds, missing events and duplicate events add to the gap. Start with `attribution-reconciliation`, then use `tracking-and-capi-audit` if the gap looks too large.
+
+### Can I add up sales from Meta, Google and TikTok?
+
+No. Several platforms can claim the same order, so the total can exceed what your store sold. Use your store's net revenue as the reference.
+
+### What causes duplicate Meta purchase events?
+
+Meta needs a way to recognize that a browser event and a server event are the same purchase, usually a matching event name and `event_id`. If the IDs differ or are missing, one order may be counted twice. Reloading the thank-you page can also send the event again.
+
+### Which attribution model should I use?
+
+No single model is right for every decision. The reconciliation script compares six: first touch, last touch, last non-direct, linear, time decay and position-based. A channel that does well on first touch but poorly on last touch may be introducing customers that other channels convert.
+
+### Does this only work with Shopify?
+
+No. The scripts work with data from any store platform once it is in the expected format.
+
+## Go further with Attribuly
+
+These scripts check data you export yourself. If you want attribution tracked continuously, [Attribuly Attribution](https://attribuly.com/product/attribution/) follows customer journeys across channels for Shopify and WooCommerce stores.
+
+| Repository | Use it to | Attribuly account |
+| :--- | :--- | :--- |
+| [`ecommerce-dtc-skills`](https://github.com/Attribuly-US/ecommerce-dtc-skills) | Analyze live Attribuly data with an AI agent | Enterprise plan or 7-day trial |
+| [`ecom-seo-geo-skills`](https://github.com/Attribuly-US/ecom-seo-geo-skills) | Audit ecommerce SEO and track AI search visibility | Not needed |
+| [`attribuly-setup`](https://github.com/Attribuly-US/attribuly-setup) | Set up Attribuly with help from an AI assistant | Required |
+
+## Contributing
+
+Found a bug or have an idea? [Open an issue](https://github.com/Attribuly-US/ecom-attribution-skills/issues), and leave out any real store or customer data. Before sending a pull request, run the tests:
+
+```bash
+npm test
 ```
 
 ## License
