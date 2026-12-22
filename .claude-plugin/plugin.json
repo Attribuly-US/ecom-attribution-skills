@@ -1,0 +1,13 @@
+{
+  "name": "ecom-attribution-skills",
+  "version": "1.0.0",
+  "description": "E-Commerce Attribution Reconciliation, Referrer & Journey Hygiene, Incrementality Uplift (DiD), Server-Side CAPI/Tracking Audits, and Dark Social & AI Triangulation.",
+  "license": "MIT",
+  "skills": [
+    "./skills/attribution-reconciliation",
+    "./skills/referrer-and-journey-hygiene",
+    "./skills/incrementality-and-uplift",
+    "./skills/tracking-and-capi-audit",
+    "./skills/dark-social-and-ai-triangulation"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ecom-attribution-skills",
+  "description": "Production-grade E-Commerce Attribution Reconciliation, Journey Hygiene, Incrementality Testing, CAPI/Tracking Audits, and Dark Social & AI Triangulation.",
+  "plugins": [
+    {
+      "name": "ecom-attribution-skills",
+      "source": "./",
+      "description": "5 modular attribution & marketing measurement skills + zero-dependency Node.js verification scripts.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}

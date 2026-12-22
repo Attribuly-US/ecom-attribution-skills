@@ -1,0 +1,136 @@
+{
+  "store": {
+    "name": "Alder & Loom UK",
+    "domain": "alderloom.example",
+    "market": "GB",
+    "currency": "GBP",
+    "period": { "from": "2026-11-21", "to": "2026-12-20" }
+  },
+  "reconciliation": {
+    "sourceOfTruth": {
+      "name": "Shopify Store Ledger",
+      "currency": "GBP",
+      "basis": "net_after_refund",
+      "orders": 1000,
+      "netRevenue": 100000
+    },
+    "reportedSources": [
+      { "name": "Stripe Payouts", "kind": "finance", "orders": 995, "revenue": 101800, "tolerancePct": 0.03 },
+      { "name": "GA4 Purchases", "kind": "analytics", "orders": 840, "revenue": 83500, "tolerancePct": 0.1 },
+      { "name": "Meta Ads (7d click / 1d view)", "kind": "ad_platform", "orders": 540, "revenue": 58000 },
+      { "name": "Google Ads (30d click)", "kind": "ad_platform", "orders": 610, "revenue": 64000 },
+      { "name": "TikTok Ads", "kind": "ad_platform", "orders": 190, "revenue": 19500 }
+    ],
+    "journeys": [
+      {
+        "orderId": "ord-1",
+        "netRevenue": 120,
+        "touches": [
+          { "channel": "organic_non_brand", "daysBeforeOrder": 10 },
+          { "channel": "email", "daysBeforeOrder": 1 }
+        ]
+      },
+      {
+        "orderId": "ord-2",
+        "netRevenue": 180,
+        "touches": [
+          { "channel": "paid_social", "daysBeforeOrder": 14 },
+          { "channel": "organic_non_brand", "daysBeforeOrder": 5 },
+          { "channel": "branded_search", "daysBeforeOrder": 0 }
+        ]
+      },
+      {
+        "orderId": "ord-3",
+        "netRevenue": 90,
+        "touches": [
+          { "channel": "ai_assistant", "daysBeforeOrder": 3 },
+          { "channel": "direct", "daysBeforeOrder": 0 }
+        ]
+      }
+    ]
+  },
+  "hygiene": {
+    "ownDomains": ["alderloom.example"],
+    "journeys": [
+      {
+        "orderId": "ord-101",
+        "touches": [
+          { "channel": "organic_non_brand", "referrer": "google.co.uk", "landingPath": "/collections/knitwear" },
+          { "channel": "referral", "referrer": "checkout.stripe.com", "landingPath": "/checkout/thank-you" }
+        ]
+      },
+      {
+        "orderId": "ord-102",
+        "touches": [
+          { "channel": "paid_social", "referrer": "instagram.com", "landingPath": "/products/wool-coat" },
+          { "channel": "organic_brand", "referrer": "google.co.uk", "landingPath": "/checkout/shipping" }
+        ]
+      }
+    ],
+    "urls": [
+      { "url": "https://alderloom.example/collections/sale?utm_source=homepage&utm_medium=banner", "isInternalLink": true },
+      { "url": "https://alderloom.example/collections/knitwear?utm_source=Facebook&utm_medium=paid_social&utm_campaign=winter" },
+      { "url": "https://alderloom.example/collections/knitwear?utm_source=facebook&utm_campaign=winter" }
+    ],
+    "stitchCandidates": [
+      { "candidateId": "anon_9f8e7d6c5b4a", "anonymousDeviceId": "anon_9f8e7d6c5b4a" },
+      { "candidateId": "buyer@example.com", "anonymousDeviceId": "anon_9f8e7d6c5b4a" },
+      { "candidateId": "user_logged_in_42", "anonymousDeviceId": "anon_9f8e7d6c5b4a" }
+    ]
+  },
+  "experiments": [
+    {
+      "experimentName": "UK Knitwear Collection SEO + CRO Rewrite",
+      "elapsedDays": 42,
+      "minDurationDays": 28,
+      "preTrendCheck": {
+        "treatmentEarly": 9500,
+        "treatmentLate": 10000,
+        "controlEarly": 9600,
+        "controlLate": 10000
+      },
+      "treatmentPre": { "grossRevenue": 12000, "refunds": 2000, "orders": 110 },
+      "treatmentPost": { "grossRevenue": 15200, "refunds": 2200, "orders": 140 },
+      "controlPre": { "grossRevenue": 11800, "refunds": 1800, "orders": 105 },
+      "controlPost": { "grossRevenue": 13100, "refunds": 2100, "orders": 115 },
+      "confounders": []
+    }
+  ],
+  "trackingAudit": {
+    "browserEvents": [
+      { "orderId": "o1", "eventId": "purchase_o1", "currency": "GBP", "value": 100 },
+      { "orderId": "o1", "eventId": "purchase_o1_dup", "currency": "GBP", "value": 100 },
+      { "orderId": "o2", "eventId": "purchase_o2", "currency": "GBP", "value": 85 }
+    ],
+    "serverEvents": [
+      { "orderId": "o1", "eventId": "purchase_o1", "currency": "GBP", "value": 100 },
+      { "orderId": "o2", "eventId": "purchase_o2", "currency": "GBP", "value": 95 },
+      { "orderId": "o3", "eventId": "purchase_o3", "currency": "GBP", "value": 140 }
+    ],
+    "channelRows": [
+      { "referrerDomain": "chatgpt.com", "assignedChannel": "Referral", "sessions": 1420 },
+      { "referrerDomain": "perplexity.ai", "assignedChannel": "AI Assistant", "sessions": 85 }
+    ],
+    "findings": [
+      { "id": "f1", "provenance": "Observed", "method": "network_capture", "claim": "Browser Purchase fired twice on reload for o1" },
+      { "id": "f2", "provenance": "Inferred", "method": "value_diff", "claim": "£10 delta on o2 likely reflects shipping excluded on browser tag" }
+    ]
+  },
+  "darkSocial": {
+    "totalOrders": 200,
+    "responses": [
+      { "answer": "ChatGPT recommended your wool coats", "clickFirstTouch": "direct" },
+      { "answer": "Saw a thread on Reddit about UK winter coats", "clickFirstTouch": "branded_search" },
+      { "answer": "My friend recommended you", "clickFirstTouch": "direct" },
+      { "answer": "Found you via Google search", "clickFirstTouch": "organic_non_brand" }
+    ],
+    "aiFourLayer": {
+      "exposure": { "market": "GB", "cutoffDate": "2026-12-20", "mentionRatePct": 34.5, "sampleSizeN": 600 },
+      "referralSessions": 1505,
+      "brandedSearchDeltaPct": 11.2,
+      "verifiedAiOrders": 44,
+      "verifiedLinearRevenue": 3620,
+      "currency": "GBP"
+    }
+  }
+}

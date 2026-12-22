@@ -1,0 +1,9 @@
+{
+  "skills": [
+    { "name": "attribution-reconciliation", "path": "../skills/attribution-reconciliation" },
+    { "name": "referrer-and-journey-hygiene", "path": "../skills/referrer-and-journey-hygiene" },
+    { "name": "incrementality-and-uplift", "path": "../skills/incrementality-and-uplift" },
+    { "name": "tracking-and-capi-audit", "path": "../skills/tracking-and-capi-audit" },
+    { "name": "dark-social-and-ai-triangulation", "path": "../skills/dark-social-and-ai-triangulation" }
+  ]
+}
