@@ -16,14 +16,23 @@ const AI_REFERRER_DOMAINS = [
   "copilot.microsoft.com",
 ];
 
+/** True when an event carries a usable (non-blank) event_id. */
+function hasEventId(e) {
+  return e.eventId != null && String(e.eventId).trim() !== "";
+}
+
 /**
  * Audit browser pixel vs server CAPI Purchase events for event_id dedup match rate,
- * server recovery, refresh duplicates, and value mismatches.
+ * missing event_ids, server recovery, refresh duplicates, and value mismatches.
+ * Events without an event_id cannot be deduplicated by ID, so browser events missing one
+ * count as unmatched in dedupMatchRate.
  */
 export function auditPixelCapiDedup({ browserEvents = [], serverEvents = [], valueTolerancePct = 0.01 }) {
   const browserByEventId = new Map();
   const browserOrderCounts = new Map();
   let browserRefreshDuplicates = 0;
+  let browserEventsMissingId = 0;
+  let serverEventsMissingId = 0;
 
   for (const e of browserEvents) {
     const oid = String(e.orderId ?? "");
@@ -32,14 +41,18 @@ export function auditPixelCapiDedup({ browserEvents = [], serverEvents = [], val
       browserOrderCounts.set(oid, prev + 1);
       if (prev >= 1) browserRefreshDuplicates++;
     }
-    if (e.eventId && !browserByEventId.has(e.eventId)) {
+    if (!hasEventId(e)) {
+      browserEventsMissingId++;
+    } else if (!browserByEventId.has(e.eventId)) {
       browserByEventId.set(e.eventId, e);
     }
   }
 
   const serverByEventId = new Map();
   for (const e of serverEvents) {
-    if (e.eventId && !serverByEventId.has(e.eventId)) {
+    if (!hasEventId(e)) {
+      serverEventsMissingId++;
+    } else if (!serverByEventId.has(e.eventId)) {
       serverByEventId.set(e.eventId, e);
     }
   }
@@ -72,11 +85,17 @@ export function auditPixelCapiDedup({ browserEvents = [], serverEvents = [], val
   }
 
   const uniqueBrowser = browserByEventId.size;
-  const dedupMatchRate = uniqueBrowser > 0 ? Math.round((matchedEventIds / uniqueBrowser) * 1000) / 1000 : null;
+  const browserPurchases = uniqueBrowser + browserEventsMissingId;
+  const dedupMatchRate =
+    browserPurchases > 0 ? Math.round((matchedEventIds / browserPurchases) * 1000) / 1000 : null;
   const status =
     dedupMatchRate == null
       ? "no_browser_events_check_server_only"
-      : dedupMatchRate < 0.8 || browserRefreshDuplicates > 0 || currencyMismatchCount > 0
+      : dedupMatchRate < 0.8 ||
+          browserEventsMissingId > 0 ||
+          serverEventsMissingId > 0 ||
+          browserRefreshDuplicates > 0 ||
+          currencyMismatchCount > 0
         ? "critical_tracking_issue"
         : dedupMatchRate < 0.9 || valueMismatchCount > 0
           ? "warning_needs_tuning"
@@ -88,6 +107,8 @@ export function auditPixelCapiDedup({ browserEvents = [], serverEvents = [], val
     uniqueServerEvents: serverByEventId.size,
     matchedEventIds,
     dedupMatchRate,
+    browserEventsMissingId,
+    serverEventsMissingId,
     serverRecoveryCount,
     browserOnlyCount,
     browserRefreshDuplicates,

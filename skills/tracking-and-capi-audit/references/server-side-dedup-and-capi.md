@@ -9,6 +9,7 @@ When sending `Purchase` via both browser pixel (Meta Pixel / Google Tag / TikTok
 1. Both browser and server events for the same order MUST transmit the **identical `event_id`** (e.g., `purchase_<orderId>`) and identical `currency` and `value`.
 2. **Healthy benchmarks**:
    - `dedupMatchRate = matchedEventIds / browserPurchases >= 90%` (`< 80%` → **critical double-counting risk**).
+   - `browserEventsMissingId` / `serverEventsMissingId`: events with no `event_id`, which can't be deduplicated by ID. Any count above 0 is **critical**, and browser events missing an ID count as unmatched in `dedupMatchRate`.
    - `serverRecoveryCount = serverOnlyOrders` (orders captured by server CAPI that browser ad blockers/ITP missed — proves why server-side tracking matters).
    - `browserRefreshDuplicates`: browser events firing `> 1` time for the same `order_id` without deduplication.
    - `valueMismatchCount`: matched `event_id` pairs where browser `value` and server `value` diverge by `> 1%` (often tax/shipping included on one side and excluded on the other!).

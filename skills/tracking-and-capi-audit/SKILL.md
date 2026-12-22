@@ -26,6 +26,7 @@ Audit browser and server-side conversion pipelines without jumping to false conc
    - Verify browser `Purchase` events and server CAPI `Purchase` events share the **exact same `event_id`** (e.g., `order_<orderId>`) and matching currency/value.
    - Measure:
      - `dedupMatchRate = matchedEventIds / browserPurchaseCount` (healthy target `>= 90%`; `< 80%` risks severe double-counting on ad platforms).
+     - `browserEventsMissingId` / `serverEventsMissingId`: events with no `event_id`; any count above 0 is critical because they can't be deduplicated by ID.
      - `serverRecoveryCount`: server-only orders recovered when ad blockers/ITP blocked the browser pixel.
      - `duplicateOrderRate`: orders firing more than once without matching `event_id`.
 4. **Verify GA4 AI & Organic Channel Classification**
